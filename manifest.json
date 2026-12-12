@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Nasir Aziz Co - Cases Filter",
+  "version": "2.1.3",
+  "description": "Proprietary case dashboard and Excel-style filters by Nasir Aziz Co.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+/*
+ * Cases Excel Filter — © Nasir Aziz, Computer Operator. All rights reserved.
+ * Is software ka malik/developer sirf NASIR AZIZ hai. Bughair ijazat copy,
+ * tabdeeli ya dobara tقسیم karna mana hai.
+ */
+.nz-ui, .nz-ui * {
+  box-sizing: border-box;
+  font-family: Roboto, Arial, sans-serif;
+}
+/* Urdu (RTL) text har jagah pehle "Jameel Noori Nastaleeq" try karega — yeh font
+   sirf us PC par dikhega jahan woh already installed ho (jaisa ke aam tor par
+   Urdu typing wale computers par hota hai). Agar installed na ho to behtareen
+   available Nastaliq font par fall back ho jayega. */
+.nz-ui:dir(rtl), .nz-ui:dir(rtl) * {
+  font-family: "Jameel Noori Nastaleeq", "Noori Nastaleeq", "Alvi Nastaleeq",
+    "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq Kasheeda", Tahoma, sans-serif;
+  line-height: 2.1;
+}
+#nz-toggle {
+  position: fixed; left: 18px; bottom: 18px; top: auto; right: auto; z-index: 2147483000;
+  background: #1a56db; color: #fff; border: 0; border-radius: 24px;
+  padding: 10px 18px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+#nz-toggle.on { background: #057a55; }
+.nz-fbtn {
+  display: inline-block; margin: 0 6px; cursor: pointer; font-size: 11px; color: #555;
+  border: 1px solid #bbb; border-radius: 3px; padding: 0 4px; background: #fff; user-select: none;
+}
+.nz-fbtn.active { background: #1a56db; color: #fff; border-color: #1a56db; }
+.nz-dash {
+  margin: 10px 0; padding: 12px 18px; background: #eef4ff; border: 1px solid #1a56db;
+  border-radius: 8px; display: flex; align-items: center; gap: 14px; font-size: 16px; color: #111;
+}
+.nz-dash .nz-num { font-size: 30px; font-weight: bold; color: #1a56db; }
+.nz-pop {
+  position: absolute; z-index: 2147483001; width: 250px; background: #fff; color: #111;
+  border: 1px solid #999; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.3); padding: 8px; font-size: 13px;
+}
+.nz-pop input[type=text] { width: 100%; padding: 5px; margin-bottom: 6px; border: 1px solid #aaa; border-radius: 4px; }
+.nz-list { max-height: 220px; overflow-y: auto; border: 1px solid #ddd; padding: 4px; margin-bottom: 8px; }
+.nz-list label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
+.nz-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.nz-btns button { padding: 4px 12px; cursor: pointer; border: 1px solid #888; border-radius: 4px; background: #f3f3f3; }
+.nz-btns .nz-ok { background: #1a56db; color: #fff; border-color: #1a56db; }
+
+.nz-pop.nz-wide { width: 270px; }
+.nz-tree { max-height: 280px; }
+.nz-row { display: flex; align-items: center; gap: 2px; padding-top: 1px; padding-bottom: 1px; }
+.nz-exp { display: inline-block; width: 16px; text-align: center; cursor: pointer; font-size: 10px; color: #333; user-select: none; flex: none; }
+.nz-row label { display: flex; gap: 6px; align-items: center; cursor: pointer; padding: 0; }
+
+/* ===== Dashboard v1.2 (compact) ===== */
+.nz-dash { display: block; padding: 0; overflow: hidden; margin: 6px 0; font-size: 12px; }
+.nz-stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 10px 2px; }
+.nz-stat { background: #fff; border: 1px solid #b6c8f5; border-radius: 6px; padding: 1px 12px; text-align: center; min-width: 90px; display: flex; align-items: center; gap: 6px; }
+.nz-stat .nz-num { font-size: 18px; font-weight: bold; color: #1a56db; line-height: 1.3; }
+.nz-stat .nz-lbl { font-size: 11px; color: #333; }
+.nz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; padding: 6px 10px 8px; }
+.nz-card { background: #fff; border: 1px solid #c9d6f2; border-radius: 5px; overflow: hidden; }
+.nz-card.nz-filtered { border-color: #057a55; box-shadow: 0 0 0 1px #057a55; }
+.nz-cardhead { display: flex; justify-content: space-between; align-items: center; gap: 4px; background: #dfe9ff; padding: 2px 6px; font-weight: bold; font-size: 12px; }
+.nz-card.nz-filtered .nz-cardhead { background: #d3f3e6; }
+.nz-badge { font-weight: normal; font-size: 10px; color: #555; white-space: nowrap; }
+.nz-cardbody { max-height: 84px; overflow-y: auto; padding: 2px 6px; font-size: 12px; }
+.nz-line, .nz-sum { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; border-bottom: 1px dotted #e3e3e3; }
+.nz-sum { cursor: pointer; font-weight: 600; }
+.nz-cnt { font-weight: bold; color: #1a56db; flex: none; }
+.nz-sub { margin-inline-start: 12px; }
+.nz-sub2 { margin-inline-start: 12px; font-weight: normal; }
+
+/* ===== v1.3: column ke upar filter row ===== */
+.nz-frow, .nz-frow .nz-fcell { background: #eef4ff !important; }
+.nz-fcell { padding: 3px 4px !important; border: 1px solid #c9d6f2 !important; font-weight: normal !important; vertical-align: middle !important; }
+.nz-frow[dir=ltr] .nz-fcell { text-align: left !important; }
+.nz-frow[dir=rtl] .nz-fcell { text-align: right !important; }
+.nz-fcol {
+  display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+  width: 100%; max-width: 100%; margin: 0; padding: 3px 6px; font-size: 12px; line-height: 1.5;
+  color: #111; background: #fff; border: 1px solid #1a56db; border-radius: 4px;
+  cursor: pointer; user-select: none; overflow: hidden;
+}
+.nz-fcol:hover { background: #e3ecff; }
+.nz-fcol.active { background: #1a56db; color: #fff; }
+.nz-fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+.nz-farr { font-size: 9px; flex: none; }
+.nz-pop[dir=rtl] .nz-btns { justify-content: flex-start; }
+
+/* ===== v1.7: thora chhota font + dashboard ek line (horizontal scroll), card me sirf 1 figure ===== */
+.nz-dash { font-size: 16px; }
+.nz-dash:dir(rtl), .nz-dash:dir(rtl) * { font-size: 19px; line-height: 2; }
+.nz-stats { gap: 10px; padding: 8px 12px 4px; }
+.nz-stat { padding: 2px 14px; gap: 8px; min-width: 110px; }
+.nz-stat .nz-num { font-size: 28px !important; line-height: 1.4; }
+.nz-stat .nz-lbl { font-size: 17px !important; }
+.nz-dash:dir(rtl) .nz-stat .nz-lbl { font-size: 20px !important; }
+/* ek line: saare cards ek row me, left/right scroll se baqi dekhein */
+.nz-grid { display: flex !important; flex-wrap: nowrap; gap: 8px; padding: 8px 12px 10px; overflow-x: auto; overflow-y: hidden; }
+.nz-card { flex: 0 0 210px; width: 210px; }
+.nz-cardhead { padding: 3px 8px; font-size: 17px; line-height: 1.6; }
+.nz-dash:dir(rtl) .nz-cardhead { font-size: 20px; line-height: 2; }
+.nz-badge { font-size: 13px !important; }
+/* card ke andar sirf 1 figure nazar aaye, baqi upar-neeche scroll se */
+.nz-cardbody { max-height: 33px; padding: 0 8px; font-size: 16px; overflow-y: auto; }
+.nz-dash:dir(rtl) .nz-cardbody { max-height: 45px; font-size: 19px; }
+.nz-line, .nz-sum { padding: 2px 0; line-height: 1.6; }
+.nz-dash:dir(rtl) .nz-line, .nz-dash:dir(rtl) .nz-sum { line-height: 2; }
+.nz-cnt { font-size: 17px; }
+
+/* ===== v1.9: dashboard ke cards table ke columns ke bilkul upar, column ki width ke barabar ===== */
+.nz-dash { border: 0 !important; background: transparent !important; overflow: visible !important; margin: 6px 0 0 0 !important; padding: 0 !important; display: block !important; }
+.nz-stats { padding: 0 0 6px 0 !important; }
+.nz-grid { display: flex !important; flex-wrap: nowrap !important; gap: 0 !important; padding: 0 !important; overflow: visible !important; align-items: stretch; }
+.nz-card { flex: none !important; min-width: 0 !important; max-width: none !important; border-radius: 0 !important; border-inline-start-width: 0 !important; overflow: hidden; }
+.nz-card:first-child { border-inline-start-width: 1px !important; }
+.nz-cardhead, .nz-dash:dir(rtl) .nz-cardhead { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 0 !important; padding: 2px 4px !important; font-size: 15px !important; line-height: 1.4 !important; text-align: center; }
+.nz-dash:dir(rtl) .nz-cardhead { font-size: 17px !important; line-height: 1.8 !important; }
+.nz-cardtitle { white-space: normal; overflow-wrap: anywhere; }
+.nz-badge { font-size: 12px !important; text-align: center; line-height: 1.3 !important; }
+.nz-cardbody, .nz-dash:dir(rtl) .nz-cardbody { padding: 0 4px !important; font-size: 14px !important; max-height: 30px !important; scrollbar-width: thin; }
+.nz-dash:dir(rtl) .nz-cardbody { font-size: 16px !important; max-height: 36px !important; }
+.nz-line, .nz-sum { white-space: nowrap; gap: 4px; }
+.nz-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+.nz-cnt, .nz-dash:dir(rtl) .nz-cnt { font-size: 14px; }
+.nz-stat { min-width: 0 !important; }
+
+/* ===== v2.0: dashboard me kam az kam 2 figures visible + all Urdu filters ===== */
+.nz-cardbody, .nz-dash:dir(rtl) .nz-cardbody {
+  max-height: 72px !important;
+  overflow-y: auto !important;
+}
+.nz-dash:dir(rtl) .nz-cardbody {
+  max-height: 82px !important;
+}
+
+/* ===== v2.1: Nasir Aziz Co ownership credit ===== */
+.nz-owner-credit { display:block !important; width:100% !important; direction:ltr !important; text-align:left !important; padding:5px 7px 3px !important; margin:2px 0 0 !important; border-top:1px solid #c9d6f2 !important; color:#4b5563 !important; font-family:Arial,sans-serif !important; font-size:11px !important; font-weight:600 !important; line-height:1.4 !important; user-select:text !important; }
+
+/* Owner credit fixed at the lower-left corner */
+#nz-owner-credit { position:fixed; left:18px; bottom:64px; z-index:2147483000; color:#4b5563; background:rgba(255,255,255,.94); border:1px solid #c9d6f2; border-radius:5px; padding:4px 8px; font:600 11px Arial,sans-serif; direction:ltr; }
